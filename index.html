@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ඉංග්‍රීසි ක්වෙස්ට්">
+<meta name="theme-color" content="#4DA8F2">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ඉංග්‍රීසි ක්වෙස්ට් | අහලා · කියලා · ලියලා ඉගෙන ගමු</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#DFF1FF; --bg2:#CBE7FC; --card:#FFFFFF;
+  --ink:#33415C; --ink2:#7C8DB0; --line:#D7E3F4;
+  --coral:#FF6B6B; --coral-d:#E14F4F;
+  --sun:#FFC93C; --sun-d:#E8AD1B;
+  --mint:#3EC9A7; --mint-d:#2BA98A;
+  --sky:#4DA8F2; --sky-d:#2F89D6;
+  --grape:#9B7CF5; --grape-d:#7E5DE0;
+  --ok-bg:#DCF5EC; --ok-tx:#1B7A5E; --ng-bg:#FFE3E3; --ng-tx:#C0392B;
+  --r:16px; --r-lg:22px;
+}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255,255,255,.7) 0 60px, transparent 61px),
+    radial-gradient(circle at 80% 25%, rgba(255,255,255,.55) 0 46px, transparent 47px),
+    radial-gradient(circle at 50% 70%, rgba(255,255,255,.4) 0 70px, transparent 71px),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 24px);
+  -webkit-tap-highlight-color:transparent;
+  line-height:1.6;
+}
+.container{max-width:560px;margin:0 auto;}
+
+/* ---------- Header HUD ---------- */
+.hud{
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--r-lg);
+  box-shadow:0 5px 0 rgba(51,65,92,.25);
+  padding:10px 14px;margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.hud-rank{font-size:30px;line-height:1;}
+.hud-mid{flex:1;min-width:0;}
+.hud-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.hud-lv{font-size:14px;font-weight:800;}
+.hud-title{font-size:11px;color:var(--ink2);font-weight:700;}
+.xpbar{height:10px;background:var(--bg2);border-radius:99px;margin-top:4px;overflow:hidden;border:1.5px solid var(--line);}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:99px;transition:width .6s ease;}
+.hud-stats{display:flex;gap:8px;font-size:12px;font-weight:800;}
+.hud-stat{background:var(--bg);border-radius:10px;padding:4px 8px;white-space:nowrap;}
+.badge-btn{background:none;border:none;font-size:24px;cursor:pointer;padding:2px;}
+
+/* ---------- Cards & buttons ---------- */
+.card{
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--r-lg);
+  box-shadow:0 5px 0 rgba(51,65,92,.25);
+  padding:18px;margin-bottom:14px;
+}
+button{font-family:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:var(--r);
+  border:3px solid var(--ink);
+  background:var(--card);color:var(--ink);
+  font-size:16px;font-weight:800;
+  box-shadow:0 5px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-sky{background:var(--sky);color:#fff;box-shadow:0 5px 0 var(--sky-d);border-color:var(--sky-d);}
+.btn-sky:active{box-shadow:0 1px 0 var(--sky-d);}
+.btn-mint{background:var(--mint);color:#fff;box-shadow:0 5px 0 var(--mint-d);border-color:var(--mint-d);}
+.btn-mint:active{box-shadow:0 1px 0 var(--mint-d);}
+.btn-coral{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--coral-d);border-color:var(--coral-d);}
+.btn-coral:active{box-shadow:0 1px 0 var(--coral-d);}
+.btn-sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 var(--sun-d);border-color:var(--sun-d);}
+.btn-sun:active{box-shadow:0 1px 0 var(--sun-d);}
+.btn-big{font-size:18px;padding:15px 26px;border-radius:20px;width:100%;}
+.btn-ghost{background:none;border:none;box-shadow:none;color:var(--ink2);font-size:14px;font-weight:700;padding:8px 10px;}
+.btn-ghost:active{transform:none;opacity:.6;}
+.btn-mic.on{animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+/* ---------- Home: worlds ---------- */
+.app-logo{text-align:center;margin:4px 0 16px;}
+.app-logo h1{font-size:26px;font-weight:900;letter-spacing:.04em;
+  text-shadow:2px 2px 0 #fff;}
+.app-logo p{font-size:12px;color:var(--ink2);font-weight:700;}
+.world-card{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:var(--card);border:3px solid var(--ink);border-radius:var(--r-lg);
+  box-shadow:0 5px 0 rgba(51,65,92,.25);
+  padding:14px 16px;margin-bottom:12px;
+  transition:transform .08s;
+}
+.world-card:active{transform:translateY(3px);}
+.world-emoji{
+  width:54px;height:54px;border-radius:16px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+  border:3px solid var(--ink);
+}
+.world-info{flex:1;min-width:0;}
+.world-name{font-size:16px;font-weight:900;}
+.world-desc{font-size:11.5px;color:var(--ink2);font-weight:700;}
+.world-prog{height:8px;background:var(--bg2);border-radius:99px;margin-top:6px;overflow:hidden;}
+.world-prog i{display:block;height:100%;border-radius:99px;}
+.world-stars{font-size:12px;font-weight:800;white-space:nowrap;}
+.world-card.locked{filter:grayscale(1);opacity:.55;}
+.lock-note{font-size:11px;color:var(--ink2);font-weight:700;}
+
+/* ---------- Quest map ---------- */
+.map-banner{
+  border:3px solid var(--ink);border-radius:var(--r-lg);
+  box-shadow:0 5px 0 rgba(51,65,92,.25);
+  padding:16px;margin-bottom:18px;color:#fff;text-align:center;
+}
+.map-banner .we{font-size:40px;}
+.map-banner h2{font-size:20px;font-weight:900;text-shadow:1px 1px 0 rgba(0,0,0,.2);}
+.map-banner p{font-size:12px;font-weight:700;opacity:.95;}
+.quest-path{position:relative;padding:6px 0 10px;}
+.quest-node{
+  display:flex;align-items:center;gap:12px;width:72%;
+  background:var(--card);border:3px solid var(--ink);border-radius:18px;
+  box-shadow:0 4px 0 rgba(51,65,92,.25);
+  padding:10px 14px;margin:0 0 16px;
+  transition:transform .08s;text-align:left;
+}
+.quest-node:active{transform:translateY(3px);}
+.quest-node.right{margin-left:28%;}
+.quest-node.locked{filter:grayscale(1);opacity:.5;}
+.qn-num{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  border:3px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;color:#fff;
+}
+.qn-info{flex:1;min-width:0;}
+.qn-words{font-size:11px;color:var(--ink2);font-weight:700;}
+.qn-stars{font-size:13px;letter-spacing:1px;}
+.qn-stars .off{opacity:.22;}
+
+/* ---------- Training ---------- */
+.step-track{display:flex;gap:5px;margin-bottom:14px;}
+.step-seg{flex:1;height:8px;border-radius:99px;background:rgba(51,65,92,.15);}
+.step-seg.now{background:var(--sky);}
+.step-seg.done{background:var(--mint);}
+.coach{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;}
+.coach-face{font-size:34px;line-height:1.1;}
+.coach-bubble{
+  background:#fff;border:2.5px solid var(--ink);border-radius:14px;
+  padding:9px 13px;font-size:14px;font-weight:700;line-height:1.55;flex:1;
+  position:relative;
+}
+.step-label{font-size:12px;font-weight:900;color:var(--sky-d);letter-spacing:.06em;margin-bottom:6px;}
+.speed-row{display:flex;gap:8px;margin:12px 0;}
+.speed-chip{
+  padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;
+  border:2.5px solid var(--ink);background:var(--card);color:var(--ink2);
+}
+.speed-chip.on{background:var(--sun);color:var(--ink);}
+textarea{
+  width:100%;min-height:84px;padding:12px 14px;
+  font-size:17px;border:3px solid var(--ink);border-radius:var(--r);
+  background:#FFFDF5;color:var(--ink);font-family:inherit;resize:vertical;line-height:1.7;
+}
+textarea:focus{outline:3px solid var(--sun);outline-offset:1px;}
+.tile-area{min-height:64px;background:#FFFDF5;border:3px dashed var(--ink2);border-radius:var(--r);
+  padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:flex-start;}
+.tile-area:empty::before{content:"වචන මෙතනට පිළිවෙළට දාන්න";font-size:12px;color:var(--ink2);font-weight:700;}
+.tile-bank{display:flex;flex-wrap:wrap;gap:8px;}
+.tile{
+  padding:8px 14px;border-radius:12px;font-size:16px;font-weight:800;
+  border:2.5px solid var(--ink);background:#fff;color:var(--ink);
+  box-shadow:0 3px 0 rgba(51,65,92,.3);
+}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(51,65,92,.3);}
+.tile.placed{background:var(--sun);}
+.rec-box{background:var(--bg);border-radius:var(--r);padding:11px 13px;font-size:14px;font-weight:700;
+  color:var(--ink2);min-height:48px;margin:10px 0;line-height:1.6;border:2px solid var(--line);}
+.note{font-size:12.5px;color:var(--ink2);font-weight:700;line-height:1.6;margin-top:8px;}
+.err{font-size:13px;color:var(--ng-tx);background:var(--ng-bg);border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;line-height:1.6;}
+.ans-box{font-size:17px;line-height:2;padding:13px;background:#FFFDF5;border:2.5px solid var(--ink);border-radius:var(--r);margin:10px 0;font-weight:700;}
+.ja-box{font-size:14px;padding:11px 13px;background:var(--bg);border-radius:12px;font-weight:700;color:var(--ink);margin-bottom:10px;}
+.word-ok{background:var(--ok-bg);color:var(--ok-tx);border-radius:6px;padding:1px 5px;}
+.word-ng{background:var(--ng-bg);color:var(--ng-tx);border-radius:6px;padding:1px 5px;text-decoration:line-through;}
+.word-miss{background:var(--ng-bg);color:var(--ng-tx);border-radius:6px;padding:1px 5px;}
+.gauge-row{display:flex;align-items:center;gap:12px;margin:8px 0;}
+.gauge-label{font-size:12px;font-weight:800;color:var(--ink2);width:72px;}
+.gauge{flex:1;height:16px;background:var(--bg2);border:2px solid var(--ink);border-radius:99px;overflow:hidden;}
+.gauge i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--sun));transition:width .7s ease;}
+.gauge-val{font-size:15px;font-weight:900;width:52px;text-align:right;}
+
+/* ---------- Result ---------- */
+.result-card{text-align:center;}
+.result-stars{font-size:46px;letter-spacing:6px;margin:8px 0;}
+.result-stars .off{opacity:.18;}
+.result-msg{font-size:18px;font-weight:900;margin-bottom:4px;}
+.xp-gain{display:inline-block;background:var(--sun);border:2.5px solid var(--ink);border-radius:99px;
+  padding:6px 18px;font-size:15px;font-weight:900;margin:10px 0;}
+.new-badge{
+  display:flex;align-items:center;gap:10px;background:var(--bg);border:2.5px solid var(--ink);
+  border-radius:14px;padding:10px 13px;margin:8px 0;text-align:left;
+  animation:pop .5s ease;
+}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.new-badge .be{font-size:28px;}
+.new-badge .bn{font-size:14px;font-weight:900;}
+.new-badge .bd{font-size:11px;color:var(--ink2);font-weight:700;}
+.levelup{font-size:15px;font-weight:900;color:var(--grape-d);margin:6px 0;}
+
+/* ---------- Badge modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(51,65,92,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50;}
+.modal-card{background:var(--card);border:3px solid var(--ink);border-radius:var(--r-lg);
+  box-shadow:0 6px 0 rgba(0,0,0,.3);max-width:480px;width:100%;max-height:80vh;overflow:auto;padding:18px;}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px;}
+.badge-cell{border:2.5px solid var(--ink);border-radius:14px;padding:10px;text-align:center;background:#FFFDF5;}
+.badge-cell.off{filter:grayscale(1);opacity:.35;}
+.badge-cell .be{font-size:30px;}
+.badge-cell .bn{font-size:12px;font-weight:900;margin-top:2px;}
+.badge-cell .bd{font-size:10px;color:var(--ink2);font-weight:700;line-height:1.45;}
+
+/* ---------- Confetti ---------- */
+.confetti{position:fixed;top:-20px;font-size:20px;z-index:60;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+.hidden{display:none!important;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}
+.center{text-align:center;}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+@media (max-width:400px){
+  .quest-node{width:80%;}
+  .quest-node.right{margin-left:20%;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HUD -->
+  <div class="hud" id="hud"></div>
+
+  <!-- Home (world select) -->
+  <div id="screen-home">
+    <div class="app-logo">
+      <h1>🗺️ ඉංග්‍රීසි ක්වෙස්ට්</h1>
+      <p>අහලා, කියලා, ලියලා — වික්‍රමයකට යමු!</p>
+    </div>
+    <div id="world-list"></div>
+    <p class="note center">ලෝකයක් ජය ගත්තාම ඊළඟ ලෝකය ඇරෙනවා!</p>
+  </div>
+
+  <!-- Quest map -->
+  <div id="screen-map" class="hidden">
+    <button class="btn-ghost" onclick="goHome()">← ලෝක ලැයිස්තුවට</button>
+    <div class="map-banner" id="map-banner"></div>
+    <div class="quest-path" id="quest-path"></div>
+  </div>
+
+  <!-- Training -->
+  <div id="screen-quest" class="hidden">
+    <button class="btn-ghost" id="quest-back">← සිතියමට</button>
+    <div class="card">
+      <div class="step-track" id="step-track"></div>
+      <div class="coach">
+        <div class="coach-face" id="coach-face">🦊</div>
+        <div class="coach-bubble" id="coach-bubble"></div>
+      </div>
+      <div id="step-body"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="screen-result" class="hidden">
+    <div class="card result-card" id="result-card"></div>
+  </div>
+
+</div>
+
+<!-- Badge modal -->
+<div class="modal hidden" id="badge-modal" onclick="if(event.target===this)closeBadges()">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:17px;">🎖️ බැජ් එකතුව</strong>
+      <button class="btn-ghost" onclick="closeBadges()">වහන්න ✕</button>
+    </div>
+    <div class="badge-grid" id="badge-grid"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* ====================== Progress (localStorage) ====================== */
+const KEY="english_quest_si_v1";
+let P = load();
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && typeof d==="object") return Object.assign(blank(), d);
+  }catch(e){}
+  return blank();
+}
+function blank(){return {xp:0, stars:{}, badges:[], streak:0, lastDay:"", quests:0, perfects:0};}
+function save(){ try{localStorage.setItem(KEY, JSON.stringify(P));}catch(e){} }
+
+/* ====================== Level & rank ====================== */
+function levelOf(xp){ return Math.floor(Math.sqrt(xp/25)) + 1; }
+function xpForLevel(lv){ return 25*(lv-1)*(lv-1); }
+function rankOf(lv){
+  let r = RANKS[0];
+  for(const x of RANKS){ if(lv >= x[0]) r = x; }
+  return r;
+}
+function totalStars(){ return Object.values(P.stars).reduce((a,b)=>a+b,0); }
+
+/* ====================== HUD ====================== */
+function renderHUD(){
+  const lv = levelOf(P.xp), rank = rankOf(lv);
+  const cur = P.xp - xpForLevel(lv), need = xpForLevel(lv+1)-xpForLevel(lv);
+  document.getElementById("hud").innerHTML = `
+    <div class="hud-rank">${rank[2]}</div>
+    <div class="hud-mid">
+      <div class="hud-top">
+        <span class="hud-lv">Lv.${lv}</span>
+        <span class="hud-title">${rank[1]}</span>
+      </div>
+      <div class="xpbar"><div class="xpfill" style="width:${Math.min(100,Math.round(cur/need*100))}%"></div></div>
+    </div>
+    <div class="hud-stats">
+      <span class="hud-stat">⭐${totalStars()}</span>
+      <span class="hud-stat">🔥${P.streak}</span>
+    </div>
+    <button class="badge-btn" onclick="openBadges()" aria-label="බැජ්">🎖️</button>`;
+}
+
+/* ====================== Screen switching ====================== */
+const SCREENS=["screen-home","screen-map","screen-quest","screen-result"];
+function show(id){
+  SCREENS.forEach(s=>document.getElementById(s).classList.toggle("hidden", s!==id));
+  window.scrollTo(0,0);
+}
+
+/* ====================== Home ====================== */
+function worldCleared(wi){
+  const w = WORLDS[wi];
+  return w.eps.filter((_,ei)=>P.stars[qid(wi,ei)]>0).length;
+}
+function worldStars(wi){
+  const w = WORLDS[wi];
+  return w.eps.reduce((a,_,ei)=>a+(P.stars[qid(wi,ei)]||0),0);
+}
+function worldUnlocked(wi){
+  if(wi===0) return true;
+  return worldCleared(wi-1) >= 6;
+}
+function qid(wi,ei){ return WORLDS[wi].id+"-"+ei; }
+
+function goHome(){
+  const list = document.getElementById("world-list");
+  list.innerHTML = WORLDS.map((w,wi)=>{
+    const unlocked = worldUnlocked(wi);
+    const c = worldCleared(wi), s = worldStars(wi), n = w.eps.length;
+    if(!unlocked){
+      return `<button class="world-card locked">
+        <div class="world-emoji" style="background:${w.color}">${w.emoji}</div>
+        <div class="world-info">
+          <div class="world-name">🔒 ${w.name}</div>
+          <div class="lock-note">කලින් ලෝකයේ ක්වෙස්ට් 6ක් ජය ගත්තාම මේක ඇරෙනවා</div>
+        </div></button>`;
+    }
+    return `<button class="world-card" onclick="goMap(${wi})">
+      <div class="world-emoji" style="background:${w.color}">${w.emoji}</div>
+      <div class="world-info">
+        <div class="world-name">${w.name}</div>
+        <div class="world-desc">${w.desc}</div>
+        <div class="world-prog"><i style="width:${Math.round(c/n*100)}%;background:${w.color}"></i></div>
+      </div>
+      <div class="world-stars">⭐${s}/${n*3}<br><span style="color:var(--ink2)">${c}/${n}</span></div>
+    </button>`;
+  }).join("");
+  show("screen-home");
+}
+
+/* ====================== Quest map ====================== */
+let curW=0;
+function goMap(wi){
+  curW = wi;
+  const w = WORLDS[wi];
+  document.getElementById("map-banner").innerHTML =
+    `<div class="we">${w.emoji}</div><h2>${w.name}</h2><p>${w.desc}</p>`;
+  document.getElementById("map-banner").style.background =
+    `linear-gradient(135deg, ${w.color}, ${w.dark})`;
+  const path = document.getElementById("quest-path");
+  path.innerHTML = w.eps.map((ep,ei)=>{
+    const st = P.stars[qid(wi,ei)]||0;
+    const unlocked = ei===0 || (P.stars[qid(wi,ei-1)]||0) > 0;
+    const stars = "★".repeat(st) + `<span class="off">${"★".repeat(3-st)}</span>`;
+    const side = ei%2===1 ? "right":"";
+    const wc = ep.en.trim().split(/\s+/).length;
+    if(!unlocked){
+      return `<button class="quest-node locked ${side}">
+        <div class="qn-num" style="background:${w.color}">🔒</div>
+        <div class="qn-info"><div class="qn-words">කලින් ක්වෙස්ට් එක ජය ගන්න</div></div></button>`;
+    }
+    return `<button class="quest-node ${side}" onclick="startQuest(${wi},${ei})">
+      <div class="qn-num" style="background:${w.color}">${ei+1}</div>
+      <div class="qn-info">
+        <div class="qn-stars">${stars}</div>
+        <div class="qn-words">වචන ${wc}යි</div>
+      </div></button>`;
+  }).join("");
+  show("screen-map");
+}
+
+/* ====================== Audio (TTS / mic) ====================== */
+let voiceEN = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  voiceEN = vs.find(v=>v.lang==="en-US" && /female|samantha|aria|jenny|zira/i.test(v.name))
+        || vs.find(v=>v.lang==="en-US")
+        || vs.find(v=>v.lang.startsWith("en")) || null;
+}
+if("speechSynthesis" in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+let rate = 0.8;
+function speak(text, onend){
+  if(!("speechSynthesis" in window)){ if(onend)onend(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = rate; u.pitch = 1.05;
+  if(voiceEN) u.voice = voiceEN;
+  if(onend) u.onend = onend;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false;
+function listen(onResult, onErr, onEnd){
+  if(!SR){ onErr("nosupport"); return; }
+  rec = new SR();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onresult = e => onResult(e.results[0][0].transcript);
+  rec.onerror = e => onErr(e.error);
+  rec.onend = () => { recOn = false; if(onEnd) onEnd(); };
+  recOn = true;
+  rec.start();
+}
+function stopListen(){ if(rec && recOn){ try{rec.stop();}catch(e){} } }
+
+/* ====================== Scoring ====================== */
+function norm(s){
+  return s.toLowerCase()
+    .replace(/[’‘']/g,"")
+    .replace(/[.,!?;:"”“…]/g,"")
+    .replace(/\s+/g," ").trim();
+}
+function words(s){ return norm(s).split(" ").filter(Boolean); }
+// Count matched words with LCS
+function lcsCount(a,b){
+  const m=a.length,n=b.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    dp[i][j]= a[i-1]===b[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j],dp[i][j-1]);
+  return dp[m][n];
+}
+function scoreOf(answer, attempt){
+  const a = words(answer), b = words(attempt||"");
+  if(a.length===0) return 0;
+  return Math.round(lcsCount(a,b)/a.length*100);
+}
+// Colored diff view (based on answer sentence)
+function diffHTML(answer, attempt){
+  const aw = answer.trim().split(/\s+/);
+  const an = words(answer), bn = words(attempt||"");
+  // Recover LCS to mark matched positions on answer side
+  const m=an.length,n=bn.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    dp[i][j]= an[i-1]===bn[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j],dp[i][j-1]);
+  const ok=new Array(m).fill(false);
+  let i=m,j=n;
+  while(i>0&&j>0){
+    if(an[i-1]===bn[j-1]){ok[i-1]=true;i--;j--;}
+    else if(dp[i-1][j]>=dp[i][j-1])i--; else j--;
+  }
+  return aw.map((w,k)=>`<span class="${ok[k]?'word-ok':'word-miss'}">${esc(w)}</span>`).join(" ");
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ====================== Training flow ====================== */
+const STEP_NAMES=["අහමු","කියමු","ලියමු","පිළිතුරු","ඉදිරිපත්"];
+let Q = null; // {wi, ei, ep, step, shadow, dict, final, dictText, tilesMode}
+
+function startQuest(wi, ei){
+  const ep = WORLDS[wi].eps[ei];
+  Q = {wi, ei, ep, step:0, shadow:null, dict:null, final:null, dictText:"", tilesMode:WORLDS[wi].tiles, placed:[], bank:[]};
+  document.getElementById("quest-back").onclick = ()=>{ speechSynthesis.cancel(); stopListen(); goMap(wi); };
+  renderStep();
+  show("screen-quest");
+}
+function track(){
+  document.getElementById("step-track").innerHTML =
+    STEP_NAMES.map((_,i)=>`<div class="step-seg ${i<Q.step?'done':i===Q.step?'now':''}"></div>`).join("");
+}
+function coach(face, msg){
+  document.getElementById("coach-face").textContent = face;
+  document.getElementById("coach-bubble").innerHTML = msg;
+}
+function body(html){ document.getElementById("step-body").innerHTML = html; }
+
+function speedRow(){
+  return `<div class="speed-row">
+    <button class="speed-chip ${rate===0.6?'on':''}" onclick="setRate(0.6)">🐢 හෙමින්</button>
+    <button class="speed-chip ${rate===0.8?'on':''}" onclick="setRate(0.8)">🚶 සාමාන්‍ය</button>
+    <button class="speed-chip ${rate===1.0?'on':''}" onclick="setRate(1.0)">🐇 වේගයෙන්</button>
+  </div>`;
+}
+function setRate(r){ rate=r; renderStep(); }
+
+function renderStep(){
+  track();
+  const ep = Q.ep;
+  /* --- STEP 0 Listen --- */
+  if(Q.step===0){
+    coach("🦊","<span class='step-label'>පියවර 1 · අහමු</span>ඉංග්‍රීසි හඬ හොඳට අහන්න. කීප සැරයක් වුණත් අහන්න පුළුවන්!");
+    body(`
+      ${speedRow()}
+      <button class="btn btn-sky btn-big" onclick="speak(Q.ep.en)">🔊 අහමු</button>
+      <div class="btn-row mt12" style="justify-content:flex-end;">
+        <button class="btn btn-sun" onclick="next()">ඊළඟට →</button>
+      </div>`);
+  }
+  /* --- STEP 1 Shadowing --- */
+  else if(Q.step===1){
+    coach("🦊","<span class='step-label'>පියවර 2 · කියමු</span>ඇහුණු සද්දේ ඒ විදිහටම කියලා බලන්න! මයික් බොත්තම ඔබලා කතා කරන්න.");
+    body(`
+      ${speedRow()}
+      <div class="btn-row">
+        <button class="btn btn-sky" onclick="speak(Q.ep.en)">🔊 ආයෙත් අහමු</button>
+        <button class="btn btn-coral btn-mic" id="mic1" onclick="micShadow()">🎤 කියලා බලමු</button>
+      </div>
+      <div class="rec-box" id="rec1">මයික් බොත්තම එබුවාම ඇහුණු දේ මෙතන පේනවා</div>
+      <div id="shadow-result"></div>
+      <div class="btn-row mt8" style="justify-content:space-between;">
+        <button class="btn-ghost" onclick="next()">මයික් නැත්නම් මඟ හරිමු</button>
+        <button class="btn btn-sun" id="next1" onclick="next()" ${Q.shadow===null?'disabled':''}>ඊළඟට →</button>
+      </div>`);
+  }
+  /* --- STEP 2 Write (dictation) --- */
+  else if(Q.step===2){
+    if(Q.tilesMode){
+      if(Q.bank.length===0 && Q.placed.length===0){
+        Q.bank = ep.en.trim().split(/\s+/).map((w,i)=>({w,i}));
+        // Shuffle
+        for(let i=Q.bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[Q.bank[i],Q.bank[j]]=[Q.bank[j],Q.bank[i]];}
+      }
+      coach("🦊","<span class='step-label'>පියවර 3 · ලියමු</span>ඇහුණු පිළිවෙළට වචන ටයිල් තියන්න! ආයෙත් අහන්නත් පුළුවන්.");
+      body(`
+        <button class="btn btn-sky" onclick="speak(Q.ep.en)">🔊 ආයෙත් අහමු</button>
+        <div class="tile-area mt12" id="placed">${Q.placed.map((t,k)=>`<button class="tile placed" onclick="unplace(${k})">${esc(t.w)}</button>`).join("")}</div>
+        <div class="tile-bank" id="bank">${Q.bank.map((t,k)=>`<button class="tile" onclick="place(${k})">${esc(t.w)}</button>`).join("")}</div>
+        <div class="btn-row mt12" style="justify-content:flex-end;">
+          <button class="btn btn-sun" onclick="submitDict()" ${Q.placed.length===0?'disabled':''}>පිළිතුරු බලමු!</button>
+        </div>`);
+    }else{
+      coach("🦊","<span class='step-label'>පියවර 3 · ලියමු</span>ඇහුණු ඉංග්‍රීසිය ටයිප් කරලා ලියන්න! අකුරු වැරදුණත් කමක් නෑ — උත්සාහ කරන එක තමයි වැදගත්!");
+      body(`
+        <button class="btn btn-sky" onclick="speak(Q.ep.en)">🔊 ආයෙත් අහමු</button>
+        <textarea id="dict-input" class="mt12" placeholder="ඉංග්‍රීසියෙන් මෙතන ලියන්න" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(Q.dictText)}</textarea>
+        <div class="btn-row mt12" style="justify-content:flex-end;">
+          <button class="btn btn-sun" onclick="submitDict()">පිළිතුරු බලමු!</button>
+        </div>`);
+      const ta=document.getElementById("dict-input");
+      ta.addEventListener("input",()=>{Q.dictText=ta.value;});
+      ta.focus();
+    }
+  }
+  /* --- STEP 3 Check answer --- */
+  else if(Q.step===3){
+    const d = Q.dict||0;
+    const face = d>=90?"🎉": d>=60?"😊":"💪";
+    const msg = d>=90?"සුපිරි! වගේ වගේම හරි!": d>=60?"හොඳයි! රතු වචන ටික බලන්න.":"ටිකක් අමාරුයි නේද? පිළිතුර බලලා මතක තියාගමු!";
+    coach(face, `<span class='step-label'>පියවර 4 · පිළිතුරු</span>${msg}`);
+    body(`
+      <div class="gauge-row"><span class="gauge-label">ලිවීම</span><div class="gauge"><i style="width:${d}%"></i></div><span class="gauge-val">ලකුණු ${d}</span></div>
+      ${Q.shadow!==null?`<div class="gauge-row"><span class="gauge-label">කීම</span><div class="gauge"><i style="width:${Q.shadow}%"></i></div><span class="gauge-val">ලකුණු ${Q.shadow}</span></div>`:""}
+      <div class="ans-box">${diffHTML(Q.ep.en, Q.userDict)}</div>
+      <div class="ja-box">🇱🇰 ${esc(Q.ep.ja)}</div>
+      <button class="btn btn-sky" onclick="speak(Q.ep.en)">🔊 හරි උච්චාරණය අහමු</button>
+      <div class="btn-row mt12" style="justify-content:flex-end;">
+        <button class="btn btn-sun" onclick="next()">අවසාන ඉදිරිපත් කිරීමට →</button>
+      </div>`);
+  }
+  /* --- STEP 4 Final presentation --- */
+  else if(Q.step===4){
+    coach("🦊","<span class='step-label'>පියවර 5 · ඉදිරිපත්</span>පිළිතුර බල බලා ලොකු හඬින් කියන්න! අවසාන අභියෝගය!");
+    body(`
+      <div class="ans-box">${esc(Q.ep.en)}</div>
+      <div class="ja-box">🇱🇰 ${esc(Q.ep.ja)}</div>
+      <div class="btn-row">
+        <button class="btn btn-sky" onclick="speak(Q.ep.en)">🔊 ආදර්ශය අහමු</button>
+        <button class="btn btn-coral btn-mic" id="mic2" onclick="micFinal()">🎤 ඉදිරිපත් කරමු!</button>
+      </div>
+      <div class="rec-box" id="rec2">මයික් බොත්තම ඔබලා කතා කරන්න</div>
+      <div id="final-result"></div>
+      <div class="btn-row mt8" style="justify-content:space-between;">
+        <button class="btn-ghost" onclick="finishQuest()">මයික් නැතුව ඉවර කරමු</button>
+        <button class="btn btn-mint" id="finish-btn" onclick="finishQuest()" ${Q.final===null?'disabled':''}>ක්වෙස්ට් ජයයි! 🏁</button>
+      </div>`);
+  }
+}
+function next(){ speechSynthesis.cancel(); stopListen(); Q.step++; renderStep(); }
+
+/* Tile handling */
+function place(k){ Q.placed.push(Q.bank.splice(k,1)[0]); renderStep(); }
+function unplace(k){ Q.bank.push(Q.placed.splice(k,1)[0]); renderStep(); }
+
+function submitDict(){
+  Q.userDict = Q.tilesMode ? Q.placed.map(t=>t.w).join(" ") : (Q.dictText||"");
+  Q.dict = scoreOf(Q.ep.en, Q.userDict);
+  if(Q.dict===100){ P.perfects++; }
+  next();
+}
+
+/* Mic: shadowing */
+function micShadow(){
+  const btn=document.getElementById("mic1"), box=document.getElementById("rec1");
+  if(recOn){ stopListen(); return; }
+  btn.classList.add("on"); btn.textContent="🛑 නවත්වමු";
+  box.textContent="අහගෙන ඉන්නවා… කතා කරන්න!";
+  listen(t=>{
+    Q.shadow = scoreOf(Q.ep.en, t);
+    box.textContent = "ඇහුණු වචන: " + t;
+    document.getElementById("shadow-result").innerHTML =
+      `<div class="gauge-row"><span class="gauge-label">ලකුණු</span><div class="gauge"><i style="width:${Q.shadow}%"></i></div><span class="gauge-val">ලකුණු ${Q.shadow}</span></div>`;
+    document.getElementById("next1").disabled=false;
+  }, err=>{
+    box.innerHTML = micErrMsg(err);
+  }, ()=>{
+    btn.classList.remove("on"); btn.innerHTML="🎤 කියලා බලමු";
+  });
+}
+/* Mic: final presentation */
+function micFinal(){
+  const btn=document.getElementById("mic2"), box=document.getElementById("rec2");
+  if(recOn){ stopListen(); return; }
+  btn.classList.add("on"); btn.textContent="🛑 නවත්වමු";
+  box.textContent="අහගෙන ඉන්නවා… කතා කරන්න!";
+  listen(t=>{
+    Q.final = scoreOf(Q.ep.en, t);
+    box.textContent = "ඇහුණු වචන: " + t;
+    document.getElementById("final-result").innerHTML =
+      `<div class="gauge-row"><span class="gauge-label">ලකුණු</span><div class="gauge"><i style="width:${Q.final}%"></i></div><span class="gauge-val">ලකුණු ${Q.final}</span></div>`;
+    document.getElementById("finish-btn").disabled=false;
+  }, err=>{
+    box.innerHTML = micErrMsg(err);
+  }, ()=>{
+    btn.classList.remove("on"); btn.innerHTML="🎤 ඉදිරිපත් කරමු!";
+  });
+}
+function micErrMsg(err){
+  if(err==="nosupport") return `<span class="err" style="display:block">මේ බ්‍රව්සරයේ මයික් වැඩ කරන්නේ නැති වගේ. මඟ හැරියට කමක් නෑ! (iPhone — Safari, Android — Chrome වලින් උත්සාහ කරන්න)</span>`;
+  if(err==="not-allowed"||err==="service-not-allowed") return `<span class="err" style="display:block">මයික් එකට අවසරය දෙන්න ඕනේ. ලොකු කෙනෙක් එක්ක සෙටින්ග්ස් බලන්න.</span>`;
+  if(err==="no-speech") return "හඬක් ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න!";
+  return "හරියට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න!";
+}
+
+/* ====================== Quest clear ====================== */
+function calcStars(){
+  const speak = Math.max(Q.shadow??-1, Q.final??-1);
+  const parts = [Q.dict??0];
+  if(speak>=0) parts.push(speak);
+  const avg = parts.reduce((a,b)=>a+b,0)/parts.length;
+  if(avg>=90) return 3;
+  if(avg>=65) return 2;
+  return 1;
+}
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function yesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+
+function finishQuest(){
+  speechSynthesis.cancel(); stopListen();
+  const id = qid(Q.wi, Q.ei);
+  const stars = calcStars();
+  const prev = P.stars[id]||0;
+  const firstClear = !(id in P.stars) || prev===0;
+  P.stars[id] = Math.max(prev, stars);
+  if(firstClear) P.quests++;
+
+  // Streak
+  const t = todayStr();
+  if(P.lastDay!==t){
+    P.streak = (P.lastDay===yesterdayStr()) ? P.streak+1 : 1;
+    P.lastDay = t;
+  }
+
+  // XP
+  const lvBefore = levelOf(P.xp);
+  let gain = 10 + stars*10 + (Q.dict===100?10:0);
+  P.xp += gain;
+  const lvAfter = levelOf(P.xp);
+
+  // Badge check
+  const newBadges = checkBadges();
+  save(); renderHUD();
+
+  // Result screen
+  const msgs = {3:"සුපිරි ජයක්! ඔයා දක්ෂයෙක්!",2:"ජයයි! ගොඩක් හොඳයි!",1:"ජයයි! උත්සාහ කළාට සාබාස්!"};
+  const starHTML = "★".repeat(stars)+`<span class="off">${"★".repeat(3-stars)}</span>`;
+  let html = `
+    <div style="font-size:44px">${stars===3?"🎉":stars===2?"😆":"💪"}</div>
+    <div class="result-msg">${msgs[stars]}</div>
+    <div class="result-stars">${starHTML}</div>
+    <div class="xp-gain">+${gain} XP ✨</div>`;
+  if(lvAfter>lvBefore){
+    const r = rankOf(lvAfter);
+    html += `<div class="levelup">⬆️ ලෙවල් අප්! Lv.${lvAfter} ${r[2]} ${r[1]} වුණා!</div>`;
+  }
+  for(const b of newBadges){
+    html += `<div class="new-badge"><span class="be">${b.emoji}</span><div><div class="bn">අලුත් බැජ් එකක්! "${b.name}"</div><div class="bd">${b.desc}</div></div></div>`;
+  }
+  const hasNext = Q.ei+1 < WORLDS[Q.wi].eps.length;
+  html += `<div class="btn-row mt12" style="justify-content:center;">
+    <button class="btn" onclick="goMap(${Q.wi})">🗺️ සිතියමට</button>
+    ${hasNext?`<button class="btn btn-mint" onclick="startQuest(${Q.wi},${Q.ei+1})">ඊළඟ ක්වෙස්ට් එක →</button>`
+      :`<button class="btn btn-mint" onclick="goHome()">ඊළඟ ලෝකයට →</button>`}
+  </div>`;
+  document.getElementById("result-card").innerHTML = html;
+  show("screen-result");
+  if(stars>=2) confetti(stars===3?40:20);
+}
+
+function checkBadges(){
+  const got = [];
+  const lv = levelOf(P.xp), ts = totalStars();
+  const cond = {
+    first: P.quests>=1, q10:P.quests>=10, q30:P.quests>=30, q60:P.quests>=60, q110:P.quests>=110,
+    s10: ts>=10, s50: ts>=50, s150: ts>=150,
+    perfect: P.perfects>=1,
+    wmaster: WORLDS.some((w,wi)=>w.eps.every((_,ei)=>(P.stars[qid(wi,ei)]||0)===3)),
+    streak3: P.streak>=3, streak7: P.streak>=7,
+    lv5: lv>=5, lv10: lv>=10, lv20: lv>=20
+  };
+  for(const b of BADGES){
+    if(cond[b.id] && !P.badges.includes(b.id)){ P.badges.push(b.id); got.push(b); }
+  }
+  return got;
+}
+
+/* ====================== Badge modal ====================== */
+function openBadges(){
+  document.getElementById("badge-grid").innerHTML = BADGES.map(b=>{
+    const has = P.badges.includes(b.id);
+    return `<div class="badge-cell ${has?"":"off"}">
+      <div class="be">${b.emoji}</div><div class="bn">${b.name}</div><div class="bd">${b.desc}</div></div>`;
+  }).join("");
+  document.getElementById("badge-modal").classList.remove("hidden");
+}
+function closeBadges(){ document.getElementById("badge-modal").classList.add("hidden"); }
+
+/* ====================== Confetti ====================== */
+const CONF=["🎉","⭐","✨","🌟","🎊"];
+function confetti(n){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for(let i=0;i<n;i++){
+    const el=document.createElement("div");
+    el.className="confetti";
+    el.textContent=CONF[Math.floor(Math.random()*CONF.length)];
+    el.style.left=Math.random()*100+"vw";
+    el.style.animationDuration=(2+Math.random()*2)+"s";
+    el.style.animationDelay=(Math.random()*0.8)+"s";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 5000);
+  }
+}
+
+/* ====================== PWA ====================== */
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ====================== Boot ====================== */
+renderHUD();
+goHome();
+</script>
+</body>
+</html>
