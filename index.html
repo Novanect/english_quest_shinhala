@@ -446,15 +446,33 @@ function speak(text, onend){
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, recOn = false;
-function listen(onResult, onErr, onEnd){
+// Robust recognition: shows interim text live, scores accumulated finals on end,
+// guards rec.start() with try/catch, and surfaces the raw error code for debugging.
+function listen(liveBox, onResult, onErr, onEnd){
   if(!SR){ onErr("nosupport"); return; }
   rec = new SR();
-  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.onresult = e => onResult(e.results[0][0].transcript);
-  rec.onerror = e => onErr(e.error);
-  rec.onend = () => { recOn = false; if(onEnd) onEnd(); };
+  rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let finalTxt = "", gotErr = false;
+  rec.onresult = e => {
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      if(e.results[i].isFinal) finalTxt += e.results[i][0].transcript + " ";
+      else interim += e.results[i][0].transcript;
+    }
+    const show = (finalTxt + interim).trim();
+    if(liveBox && show) liveBox.textContent = "🎙️ " + show;
+  };
+  rec.onerror = e => { gotErr = true; onErr(e.error || "unknown"); };
+  rec.onend = () => {
+    recOn = false;
+    const t = finalTxt.trim();
+    if(t) onResult(t);
+    else if(!gotErr) onErr("no-speech");
+    if(onEnd) onEnd();
+  };
   recOn = true;
-  rec.start();
+  try{ rec.start(); }
+  catch(err){ recOn = false; gotErr = true; onErr("start-failed"); if(onEnd) onEnd(); }
 }
 function stopListen(){ if(rec && recOn){ try{rec.stop();}catch(e){} } }
 
@@ -639,7 +657,7 @@ function micShadow(){
   if(recOn){ stopListen(); return; }
   btn.classList.add("on"); btn.textContent="🛑 නවත්වමු";
   box.textContent="අහගෙන ඉන්නවා… කතා කරන්න!";
-  listen(t=>{
+  listen(box, t=>{
     Q.shadow = scoreOf(Q.ep.en, t);
     box.textContent = "ඇහුණු වචන: " + t;
     document.getElementById("shadow-result").innerHTML =
@@ -657,7 +675,7 @@ function micFinal(){
   if(recOn){ stopListen(); return; }
   btn.classList.add("on"); btn.textContent="🛑 නවත්වමු";
   box.textContent="අහගෙන ඉන්නවා… කතා කරන්න!";
-  listen(t=>{
+  listen(box, t=>{
     Q.final = scoreOf(Q.ep.en, t);
     box.textContent = "ඇහුණු වචන: " + t;
     document.getElementById("final-result").innerHTML =
@@ -670,10 +688,14 @@ function micFinal(){
   });
 }
 function micErrMsg(err){
-  if(err==="nosupport") return `<span class="err" style="display:block">මේ බ්‍රව්සරයේ මයික් වැඩ කරන්නේ නැති වගේ. මඟ හැරියට කමක් නෑ! (iPhone — Safari, Android — Chrome වලින් උත්සාහ කරන්න)</span>`;
-  if(err==="not-allowed"||err==="service-not-allowed") return `<span class="err" style="display:block">මයික් එකට අවසරය දෙන්න ඕනේ. ලොකු කෙනෙක් එක්ක සෙටින්ග්ස් බලන්න.</span>`;
-  if(err==="no-speech") return "හඬක් ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න!";
-  return "හරියට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න!";
+  const code = `<span style="opacity:.6;font-size:11px">(error: ${esc(String(err))})</span>`;
+  if(err==="nosupport") return `<span class="err" style="display:block">මේ බ්‍රව්සරයේ මයික් වැඩ කරන්නේ නැති වගේ. මඟ හැරියට කමක් නෑ! (WhatsApp/Facebook ඇතුළෙන් නෙමෙයි — iPhone: Safari, Android: Chrome වලින් අරින්න) ${code}</span>`;
+  if(err==="not-allowed"||err==="service-not-allowed") return `<span class="err" style="display:block">මයික් එකට අවසරය දෙන්න ඕනේ. බ්‍රව්සරයේ සහ දුරකථනයේ/පරිගණකයේ සෙටින්ග්ස් දෙකම බලන්න. ${code}</span>`;
+  if(err==="network") return `<span class="err" style="display:block">අන්තර්ජාල සම්බන්ධයක් ඕනේ. හඬ හඳුනාගැනීමට internet එක අවශ්‍යයි — WiFi/data on කරලා ආයෙත් උත්සාහ කරන්න. ${code}</span>`;
+  if(err==="audio-capture") return `<span class="err" style="display:block">මයික් එකක් හම්බුණේ නෑ. මයික් එක සම්බන්ධද කියලා බලන්න. ${code}</span>`;
+  if(err==="no-speech") return `හඬක් ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න! ${code}`;
+  if(err==="aborted") return "නැවැත්තුවා. ආයෙත් උත්සාහ කරන්න!";
+  return `හරියට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න! ${code}`;
 }
 
 /* ====================== Quest clear ====================== */

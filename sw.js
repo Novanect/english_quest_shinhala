@@ -1,4 +1,4 @@
-const CACHE = "english-quest-si-v1";
+const CACHE = "english-quest-si-v2";
 const ASSETS = [
   "./",
   "./index.html",
